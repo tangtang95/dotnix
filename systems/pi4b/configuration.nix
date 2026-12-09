@@ -122,7 +122,7 @@ in
       enable = true;
       settings = {
         server = {
-	  DOMAIN = hostname;
+	  ROOT_URL = "http://${hostname}:${builtins.toString gitea_port}/";
 	  DISABLE_SSH = true;
 	  HTTP_PORT = gitea_port;
 	};

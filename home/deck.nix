@@ -82,7 +82,7 @@ in {
     # NOTE: need to add manually shortcut rofi -show drun -show-icons
     rofi = {
       enable = true;
-      extraConfig = {
+      settings = {
         display-drun = "";
       };
     };
@@ -139,7 +139,7 @@ in {
               ++ lib.optional (model != null) "-model '${model}'"
               ++ ["-option ''"]
               ++ map (v: "-option '${v}'") options;
-          in "${pkgs.xorg.setxkbmap}/bin/setxkbmap ${toString args}";
+          in "${pkgs.setxkbmap}/bin/setxkbmap ${toString args}";
         };
       };
     };

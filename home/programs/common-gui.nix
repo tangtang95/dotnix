@@ -129,7 +129,7 @@ in {
       plugins = with pkgs; [
         rofi-calc
       ];
-      extraConfig = {
+      settings = {
         display-drun = "";
         display-calc = "󱖦";
         display-clipboard = "";
