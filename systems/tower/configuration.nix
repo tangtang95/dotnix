@@ -103,8 +103,20 @@
 
   #ollama service
   services.ollama = {
-    enable = false;
+    enable = true;
     package = pkgs.unstable.ollama-rocm;
+
+    # Qwen3.8-27B 3-bit on a 16 GiB RX 9060 XT:
+    # ~12.2 GiB weights + ~1 GiB KV @ 16k (f16) + ~0.5-1 GiB runtime.
+    environmentVariables = {
+      OLLAMA_CONTEXT_LENGTH = "16384";
+      OLLAMA_NUM_PARALLEL = "1";        # each parallel slot multiplies KV
+      OLLAMA_MAX_LOADED_MODELS = "1";
+      OLLAMA_FLASH_ATTENTION = "1";
+
+      # Uncomment only if the model spills to CPU at 16k:
+      # OLLAMA_KV_CACHE_TYPE = "q8_0";
+    };
   };
 
   # Sunshine game streaming host for Moonlight
