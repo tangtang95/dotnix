@@ -220,9 +220,9 @@
               output = ["text"];
             };
             limit = {
-              context = 16384;
-              input = 12288;
-              output = 4096;
+              context = 32768;
+              input = 24576;
+              output = 8192;
             };
           };
         };
