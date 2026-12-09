@@ -205,8 +205,12 @@
     opencode = {
       enable = true;
       package = pkgs.unstable.opencode;
-      settings = {
+      tui = lib.mkForce {}; # tui settings is deprecated
+      cli = {
         autoupdate = false;
+        theme = {
+          name = "stylix";
+        };
 
         # Friendly alias for the pulled HF model
         model = "ollama/qwen3.8-27b-q3";
