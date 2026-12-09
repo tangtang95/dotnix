@@ -15,7 +15,7 @@
 
         modules-left = ["sway/workspaces" "sway/mode"];
         modules-center = [];
-        modules-right = ["tray" "clock" "wireplumber" "backlight" "bluetooth" "network" "cpu" "memory" "battery" "custom/power"];
+        modules-right = ["tray" "clock" "wireplumber" "bluetooth" "network" "cpu" "memory" "battery" "custom/power"];
 
         "sway/workspaces" = {
           disable-scroll = true;
@@ -128,13 +128,6 @@
           on-click-right = "${config.default.audioToggleCommand}";
           on-scroll-up = "${config.default.audioRaiseCommand}";
           on-scroll-down = "${config.default.audioLowerCommand}";
-        };
-
-        backlight = {
-          format = "{icon} {percent}%";
-          format-icons = ["󰃞" "󰃟" "󰃠"];
-          on-scroll-up = "brightnessctl set +5%";
-          on-scroll-down = "brightnessctl set 5%-";
         };
 
         tray = {
