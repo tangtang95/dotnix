@@ -107,6 +107,15 @@
     package = pkgs.unstable.ollama-rocm;
   };
 
+  # Sunshine game streaming host for Moonlight
+  services.sunshine = {
+    enable = true;
+    autoStart = true;
+    openFirewall = true;
+    # Required for DRM/KMS screen capture
+    capSysAdmin = true;
+  };
+
   # Enable Sway Window Manager
   programs.sway = {
     enable = true;
