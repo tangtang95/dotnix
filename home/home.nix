@@ -206,6 +206,26 @@
       package = pkgs.unstable.opencode;
       settings = {
         autoupdate = false;
+
+        # Friendly alias for the pulled HF model
+        model = "ollama/qwen3.8-27b-q3";
+
+        providers.ollama.models = {
+          "qwen3.8-27b-q3" = {
+            modelID = "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL";
+            name = "Qwen3.8 27B Q3 (local)";
+            capabilities = {
+              tools = true;
+              input = ["text"];
+              output = ["text"];
+            };
+            limit = {
+              context = 16384;
+              input = 12288;
+              output = 4096;
+            };
+          };
+        };
       };
     };
   };
