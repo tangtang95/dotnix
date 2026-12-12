@@ -70,14 +70,22 @@ in {
   hardware.bluetooth.enable = true;
 
   # GameScope/Steam
-  programs.gamescope.enable = true;
+  programs.gamemode.enable = true;
+  programs.gamescope = {
+    enable = true;
+    capSysNice = true;
+  };
   programs.steam = {
     enable = true;
     # A few dialogs in Steam expect an icon theme to be present.
     extraPackages = [ pkgs.adwaita-icon-theme ];
     # The greetd session below uses a small wrapper so Moonlight can be seeded
     # before Steam reads its library.
-    gamescopeSession.enable = false;
+    gamescopeSession = {
+      enable = false;
+      # 2K/QHD: force the TV output and the game render size to 2560x1440.
+      args = [ "-W" "2560" "-H" "1440" "-w" "2560" "-h" "1440" ];
+    };
   };
 
   environment.systemPackages = with pkgs; [
