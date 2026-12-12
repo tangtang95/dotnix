@@ -9,7 +9,7 @@
   imports =
     [
       ./options.nix
-      ./programs/git.nix
+      ./base.nix
     ]
     ++ (
       if installGui
@@ -30,11 +30,7 @@
   };
   home.packages = with pkgs; [
     # new coreutils
-    ripgrep
     ripgrep-all
-    fd
-    bottom
-    dust
     tailspin
 
     # web tools
@@ -43,16 +39,11 @@
     bandwhich
 
     # file processors
-    jq
     jqp
-    yq
-    zip
-    unzip
     hexyl
 
     # text editors
     vim
-    delta
 
     # languages
     (rust-bin.stable.latest.default.override {
@@ -83,7 +74,6 @@
     presenterm
     python313Packages.weasyprint # for presenterm export pdf
     just
-    fastfetch # fetch OS info
     onefetch # fetch git info
     tokei
     tealdeer
@@ -134,51 +124,22 @@
 
   programs = {
     home-manager.enable = true;
+    # fish is enabled in base.nix; only add clipboard aliases here
     fish = {
-      enable = true;
-      interactiveShellInit = ''
-        set fish_greeting # Disable greeting
-      '';
       shellAliases = {
         pbcopy = "wl-copy";
         pbpaste = "wl-paste";
       };
     };
+    btop.enable = true;
     direnv = {
       enable = true;
       nix-direnv.enable = true;
-    };
-    eza = {
-      enable = true;
-      icons = "auto";
-    };
-    bat.enable = true;
-    zoxide = {
-      enable = true;
-    };
-    starship = {
-      enable = true;
-      enableFishIntegration = true;
-    };
-    fzf = {
-      enable = true;
-      enableFishIntegration = true;
-    };
-    delta = {
-      enable = true;
-      enableGitIntegration = true;
     };
     zellij = {
       enable = true;
       enableFishIntegration = true;
     };
-    yazi = {
-      enable = true;
-      enableFishIntegration = true;
-      shellWrapperName = "y";
-    };
-    lazygit.enable = true;
-    btop.enable = true;
     neovim = {
       enable = true;
       defaultEditor = true;
