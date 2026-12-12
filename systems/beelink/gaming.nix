@@ -64,6 +64,25 @@ in {
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
+
+    # The ALC897 codec comes up on its analog profile by default, which leaves
+    # the TV silent. Prefer the card's HDMI profiles; WirePlumber picks the
+    # first one reported as available (there are several HDMI/DP PCMs).
+    wireplumber.extraConfig."51-hdmi-audio" = {
+      "device.profile.priority.rules" = [
+        {
+          matches = [
+            { "device.name" = "alsa_card.pci-0000_00_1f.3"; }
+          ];
+          actions.update-props.priorities = [
+            "output:hdmi-stereo"
+            "output:hdmi-stereo-extra1"
+            "output:hdmi-stereo-extra2"
+            "output:hdmi-stereo-extra3"
+          ];
+        }
+      ];
+    };
   };
 
   # Controllers (PS4/PS5/Xbox) can be paired from a SSH session with bluetoothctl.
