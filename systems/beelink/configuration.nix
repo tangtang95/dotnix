@@ -1,0 +1,166 @@
+{
+  config,
+  pkgs,
+  username,
+  ...
+}:
+
+{
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+  ];
+
+  # Use the systemd-boot EFI boot loader.
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  networking.hostName = "mini-server";
+  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+
+  # Enable networking
+  networking.networkmanager.enable = true;
+
+  # Set your time zone.
+  time.timeZone = "Europe/Rome";
+
+  # Select internationalisation properties.
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  i18n.extraLocaleSettings = {
+    LC_ADDRESS = "it_IT.UTF-8";
+    LC_IDENTIFICATION = "it_IT.UTF-8";
+    LC_MEASUREMENT = "it_IT.UTF-8";
+    LC_MONETARY = "it_IT.UTF-8";
+    LC_NAME = "it_IT.UTF-8";
+    LC_NUMERIC = "it_IT.UTF-8";
+    LC_PAPER = "it_IT.UTF-8";
+    LC_TELEPHONE = "it_IT.UTF-8";
+    LC_TIME = "it_IT.UTF-8";
+  };
+
+  # Configure keymap in X11
+  services.xserver.xkb = {
+    layout = "us";
+    variant = "";
+  };
+
+  # Define groups
+  # media group is for all media stuff such as jellyfin and qbittorrent
+  users.groups.media = { };
+  users.users.jellyfin.extraGroups = [ "media" ];
+  users.users.qbittorrent.extraGroups = [ "media" ];
+  users.users.navidrome.extraGroups = [ "media" ];
+
+  # Define a user account. Don't forget to set a password with ‘passwd’.
+  users.users.${username} = {
+    isNormalUser = true;
+    description = "Tangtang Zhou";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "media"
+    ];
+    packages = with pkgs; [ ];
+  };
+  home-manager = {
+    users.${username}.imports = [
+      ../../home/stylix.nix
+      ./home.nix
+    ];
+    extraSpecialArgs = {
+      inherit pkgs;
+      username = "${username}";
+    };
+  };
+
+  # List packages installed in system profile.
+  environment.systemPackages = with pkgs; [
+    vim
+    wget
+  ];
+
+  programs = {
+    nixvim.enable = true;
+  };
+
+  # Some programs need SUID wrappers, can be configured further or are
+  # started in user sessions.
+  # programs.mtr.enable = true;
+  # programs.gnupg.agent = {
+  #   enable = true;
+  #   enableSSHSupport = true;
+  # };
+
+  # List of services
+  services = {
+    openssh.enable = true;
+    # media server
+    jellyfin = {
+      # http port: 8096
+      enable = true;
+      openFirewall = true;
+    };
+    # torrent ui client
+    qbittorrent = {
+      enable = true;
+      webuiPort = 8111;
+      openFirewall = true;
+    };
+    navidrome = {
+      enable = true;
+      openFirewall = true;
+      settings = {
+        # default port: 4533
+        Address = "0.0.0.0";
+        #   MusicFolder = "/mnt/passdrive/audio";
+        #   PlaylistsPath = "music/playlists";
+      };
+    };
+  };
+
+  stylix = {
+    enable = true;
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark.yaml";
+    targets = {
+      grub.enable = false;
+    };
+  };
+
+  # Nix settings
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
+  # Open ports in the firewall.
+  # networking.firewall.allowedTCPPorts = [ ... ];
+  # networking.firewall.allowedUDPPorts = [ ... ];
+  # Or disable the firewall altogether.
+  # networking.firewall.enable = false;
+
+  # Copy the NixOS configuration file and link it from the resulting system
+  # (/run/current-system/configuration.nix). This is useful in case you
+  # accidentally delete configuration.nix.
+  # system.copySystemConfiguration = true;
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+  system.stateVersion = "26.11"; # Did you read the comment?
+
+}

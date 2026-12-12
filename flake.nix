@@ -43,7 +43,7 @@
       username = "tangtang";
       ownOverlay = final: prev: {
         myPackages = {
-          iroga = prev.callPackage ./packages/iroga.nix {};
+          iroga = prev.callPackage ./packages/iroga.nix { };
         };
       };
       unstable = import nixpkgs-unstable {
@@ -99,6 +99,19 @@
           stylix.nixosModules.stylix
           dotnixvim.nixosModules.default
           ./systems/tower/configuration.nix
+        ];
+      };
+      # beelink server
+      nixosConfigurations.mini-server = nixpkgs.lib.nixosSystem {
+        inherit system pkgs;
+        specialArgs = {
+          username = "tangtang";
+        };
+        modules = [
+          home-manager.nixosModules.home-manager
+          stylix.nixosModules.stylix
+          dotnixvim.nixosModules.default
+          ./systems/beelink/configuration.nix
         ];
       };
       # raspberry-pi4b as home server
