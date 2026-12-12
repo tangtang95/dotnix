@@ -9,6 +9,8 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    # TV console mode: Steam Big Picture in GameScope + Moonlight.
+    ./gaming.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
