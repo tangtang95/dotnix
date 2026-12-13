@@ -6,42 +6,7 @@
   pkgs,
   username,
   ...
-}:
-let
-  # Steam has no controller-friendly way to add a non-Steam game. This little
-  # helper is run before Steam starts and makes sure Moonlight is in
-  # userdata/<account>/config/shortcuts.vdf.
-  moonlightShortcut = pkgs.writers.writePython3Bin "moonlight-steam-shortcut" {
-    libraries = [ pkgs.python3Packages.vdf ];
-    doCheck = false;
-  } (builtins.readFile ./moonlight-shortcut.py);
-
-  # Honor both the generic GameScope knobs and the Steam session-specific ones.
-  gamescopeArgs = config.programs.gamescope.args ++ config.programs.steam.gamescopeSession.args;
-  gamescopeEnv = config.programs.gamescope.env // config.programs.steam.gamescopeSession.env;
-
-  steamBigPicture = pkgs.writeShellScriptBin "steam-big-picture" ''
-    set -eu
-
-    export PATH="/run/current-system/sw/bin:${lib.makeBinPath [ pkgs.xwayland ]}:$PATH"
-    export XDG_SESSION_TYPE=wayland
-    export XDG_CURRENT_DESKTOP=gamescope
-    export XDG_SESSION_DESKTOP=steam
-    export XKB_DEFAULT_LAYOUT=${lib.escapeShellArg config.services.xserver.xkb.layout}
-    export LIBVA_DRIVER_NAME=iHD
-    ${lib.concatStringsSep "\n" (
-      lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") gamescopeEnv
-    )}
-
-    # Make Moonlight available in Big Picture even after a fresh Steam install.
-    ${moonlightShortcut}/bin/moonlight-steam-shortcut || true
-
-    exec ${lib.getExe config.programs.gamescope.package} --steam \
-      ${lib.escapeShellArgs gamescopeArgs} -- \
-      ${lib.getExe config.programs.steam.package} \
-      ${lib.escapeShellArgs config.programs.steam.gamescopeSession.steamArgs}
-  '';
-in {
+}: {
   # Intel iGPU: Mesa for the session and VAAPI for video decode (also Jellyfin).
   hardware.graphics = {
     enable = true;
@@ -98,21 +63,39 @@ in {
     enable = true;
     # A few dialogs in Steam expect an icon theme to be present.
     extraPackages = [ pkgs.adwaita-icon-theme ];
-    # The greetd session below uses a small wrapper so Moonlight can be seeded
-    # before Steam reads its library.
     gamescopeSession = {
-      enable = false;
+      enable = true;
       # 2K/QHD: force the TV output and the game render size to 2560x1440.
       args = [ "-W" "2560" "-H" "1440" "-w" "2560" "-h" "1440" ];
+      env = {
+        XDG_SESSION_TYPE = "wayland";
+        XDG_CURRENT_DESKTOP = "gamescope";
+        XDG_SESSION_DESKTOP = "steam";
+        XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
+        LIBVA_DRIVER_NAME = "iHD";
+      };
     };
+
+    # Declaratively keep Moonlight in the Steam library. The patcher service
+    # writes shortcuts.vdf at boot, before greetd starts Steam.
+    config = {
+      enable = true;
+      nonSteamApps.Moonlight = {
+        target = pkgs.moonlight-qt;
+        artwork.icon = "${pkgs.moonlight-qt}/share/icons/hicolor/scalable/apps/moonlight.svg";
+      };
+    };
+  };
+
+  # Make the patcher finish before greetd
+  systemd.services."steam-config-patcher@" = {
+    before = [ "greetd.service" ];
   };
 
   environment.systemPackages = with pkgs; [
     # GameScope needs Xwayland to host Steam, which is an X11 client.
     xwayland
     moonlight-qt
-    steamBigPicture
-    moonlightShortcut
   ];
 
   # Auto-login on tty1 directly into the Steam session. Both sessions point to
@@ -121,7 +104,7 @@ in {
     enable = true;
     settings = rec {
       initial_session = {
-        command = "${steamBigPicture}/bin/steam-big-picture";
+        command = "/run/current-system/sw/bin/steam-gamescope";
         user = username;
       };
       default_session = initial_session;

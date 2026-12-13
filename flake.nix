@@ -19,6 +19,10 @@
     nix-gl-host.url = "github:tangtang95/nix-gl-host-rs";
     rust-overlay.url = "github:oxalica/rust-overlay";
     zig-overlay.url = "github:mitchellh/zig-overlay";
+    steam-config-nix = {
+      url = "github:different-name/steam-config-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -33,6 +37,7 @@
       nix-gl-host,
       rust-overlay,
       zig-overlay,
+      steam-config-nix,
       ...
     }:
     let
@@ -111,6 +116,7 @@
           home-manager.nixosModules.home-manager
           stylix.nixosModules.stylix
           dotnixvim.nixosModules.default
+          steam-config-nix.nixosModules.default
           ./systems/beelink/configuration.nix
         ];
       };
