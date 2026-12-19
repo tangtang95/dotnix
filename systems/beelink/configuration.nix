@@ -53,6 +53,8 @@
   users.users.jellyfin.extraGroups = [ "media" ];
   users.users.qbittorrent.extraGroups = [ "media" ];
   users.users.navidrome.extraGroups = [ "media" ];
+  users.users.sonarr.extraGroups = [ "media" ];
+  users.users.radarr.extraGroups = [ "media" ];
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.${username} = {
@@ -118,6 +120,21 @@
         #   MusicFolder = "/mnt/passdrive/audio";
         #   PlaylistsPath = "music/playlists";
       };
+    };
+    # Indexer
+    prowlarr = {
+      enable = true;
+      openFirewall = true;
+    };
+    # For TV series
+    sonarr = {
+      enable = true;
+      openFirewall = true;
+    };
+    # For film
+    radarr = {
+      enable = true;
+      openFirewall = true;
     };
   };
 
