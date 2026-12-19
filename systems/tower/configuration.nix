@@ -23,22 +23,26 @@
       devices = ["nodev"];
       font = lib.mkForce "${pkgs.hack-font}/share/fonts/truetype/Hack-Regular.ttf";
       fontSize = lib.mkForce 56;
-      # windows entry obtained by option `useOSProber = true;` avoid using useOSProber to speed up nixos rebuild
-      extraEntries = ''
-        menuentry 'Windows 11' --class windows --class os $menuentry_id_option 'osprober-efi-6E0F-9C7C' {
-          insmod part_gpt
-          insmod fat
-          set root='hd1,gpt1'
-          if [ x$feature_platform_search_hint = xy ]; then
-            search --no-floppy --fs-uuid --set=root --hint-ieee1275='ieee1275//disk@0,gpt1' --hint-bios=hd1,gpt1 --hint-efi=hd1,gpt1 --hint-baremetal=ahci1,gpt1  6E0F-9C7C
-          else
-            search --no-floppy --fs-uuid --set=root 6E0F-9C7C
-          fi
-          chainloader /efi/Microsoft/Boot/bootmgfw.efi
-        }
-      '';
     };
   };
+
+  # Other drives
+  fileSystems."/mnt/storage" =
+    { device = "/dev/disk/by-uuid/c7a075ba-d0da-4a14-8d42-cc8b645aaa68";
+      fsType = "ext4";
+      options = [
+        "nofail" # don't drop to emergency mode if the drive is unplugged/missing
+        "noatime" # for less SSD wears
+      ];
+    };
+  fileSystems."/mnt/hdd" =
+    { device = "/dev/disk/by-uuid/25c0f473-df86-4164-9c71-170b5c79adb9";
+      fsType = "ext4";
+      options = [
+        "nofail" # don't drop to emergency mode if the drive is unplugged/missing
+        "noatime" # for less SSD wears
+      ];
+    };
 
   # Use nix flakes
   nix.settings.experimental-features = ["nix-command" "flakes"];
