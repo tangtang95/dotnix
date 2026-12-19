@@ -346,8 +346,12 @@
     kdePackages.kio-fuse
     kdePackages.kio-extras
 
-    wget
+    # other guis
+    eden # switch emulator
+    steam-rom-manager
     via
+
+    wget
   ];
   environment.sessionVariables = {
     NVIM_USE_NIXOS_MODULE = "true";
