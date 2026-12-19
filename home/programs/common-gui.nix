@@ -86,6 +86,7 @@ in {
     localsend # file sharing
     ghidra # reverse engineering
     qdirstat # disk space analyzer
+    gnome-disk-utility
 
     unstable.shadps4
     shadps4-qtlauncher
