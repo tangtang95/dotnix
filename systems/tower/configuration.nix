@@ -4,12 +4,14 @@
 {
   pkgs,
   username,
+  config,
   lib,
   ...
 }: {
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ./virtual-display.nix
     ../virtualization.nix
     ../android.nix # enable only for android development
   ];
@@ -116,6 +118,13 @@
     };
   };
 
+  # Nested GameScope renders the HDR + 120 fps stream to the virtual output;
+  # the Vulkan WSI layer exposes it to games.
+  programs.gamescope = {
+    enable = true;
+    enableWsi = true;
+  };
+
   # Sunshine game streaming host for Moonlight
   services.sunshine = {
     enable = true;
@@ -123,12 +132,45 @@
     openFirewall = true;
     # Required for DRM/KMS screen capture
     capSysAdmin = true;
+    settings = {
+      capture = "kms";
+      output_name = "HDMI-A-1";
+    };
+    applications.apps = [
+      {
+        name = "Steam Big Picture HDR";
+        exclude-global-prep-cmd = true;
+        cmd = "${pkgs.gamescope}/bin/gamescope --backend wayland --hdr-enabled --steam -W 2560 -H 1440 -w 2560 -h 1440 -r 120 -f -- ${config.programs.steam.package}/bin/steam -tenfoot";
+        # Undo commands run in reverse order: workspace 1, focus HDMI-A-2.
+        prep-cmd = [
+          {
+            do = "${pkgs.sway}/bin/swaymsg focus output HDMI-A-1";
+            undo = "${pkgs.sway}/bin/swaymsg focus output HDMI-A-2";
+          }
+          {
+            do = "${pkgs.sway}/bin/swaymsg workspace number 9";
+            undo = "${pkgs.sway}/bin/swaymsg workspace number 1";
+          }
+        ];
+      }
+    ];
   };
+
+  # Sunshine selects HDMI-A-1 as its KMS capture display at startup/probe
+  # time, before prep-cmd runs, so enable the virtual output before the
+  # daemon starts. It stays enabled (invisible) for the session.
+  systemd.user.services.sunshine.serviceConfig.ExecStartPre = [
+    "${pkgs.sway}/bin/swaymsg output HDMI-A-1 enable"
+  ];
 
   # Enable Sway Window Manager
   programs.sway = {
     enable = true;
     wrapperFeatures.gtk = true;
+    # HDR output color transforms require the Vulkan renderer.
+    extraSessionCommands = ''
+      export WLR_RENDERER=vulkan
+    '';
     extraPackages = with pkgs; [
       blueman # bluetooth
       pavucontrol # gui for audio control

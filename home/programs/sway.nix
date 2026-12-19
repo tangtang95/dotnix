@@ -150,7 +150,27 @@ in {
           scale = "2";
           bg = "${../wallpapers/tanjiro-kamado-red.png} fill";
         };
+        # Virtual HDR output: starts disabled and is enabled by Sunshine while
+        # the HDR Big Picture app is running. Sway advertises HDR from the
+        # virtual EDID, and nested GameScope renders HDR + 120 fps into it.
+        HDMI-A-1 = {
+          mode = "2560x1440@120Hz";
+          render_bit_depth = "10";
+          hdr = "on";
+          disable = "";
+          bg = "${../wallpapers/tanjiro-kamado-red.png} fill";
+        };
       };
+      workspaceOutputAssign = [
+        {
+          workspace = "1";
+          output = "HDMI-A-2";
+        }
+        {
+          workspace = "9";
+          output = "HDMI-A-1";
+        }
+      ];
       keybindings = let
         notify-send = "${pkgs.libnotify}/bin/notify-send";
         grim = "${pkgs.grim}/bin/grim";
