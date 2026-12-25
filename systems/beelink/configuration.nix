@@ -108,6 +108,98 @@
   # List of services
   services = {
     openssh.enable = true;
+    # Publish mini-server.local on the LAN via mDNS so the hostname works
+    # from other devices (macOS/Windows/Linux clients).
+    avahi = {
+      enable = true;
+      nssmdns4 = true;
+      openFirewall = true;
+      settings.publish = {
+        "disable-publishing" = false;
+        "publish-addresses" = true;
+        "publish-domain" = true;
+        "publish-workstation" = true;
+      };
+    };
+    # Home dashboard linking all services so their ports don't need to be remembered
+    homepage-dashboard = {
+      enable = true;
+      listenPort = 8082;
+      # Only reached through the Caddy reverse proxy on port 80.
+      allowedHosts = "*";
+      widgets = [
+        {
+          resources = {
+            label = "mini-server";
+            cpu = true;
+            memory = true;
+            disk = "/";
+            cputemp = true;
+            uptime = true;
+            network = true;
+            units = "metric";
+          };
+        }
+      ];
+      services = [
+        {
+          Media = [
+            {
+              Jellyfin = {
+                href = "http://mini-server.local:8096";
+                description = "Media server";
+              };
+            }
+            {
+              Navidrome = {
+                href = "http://mini-server.local:4533";
+                description = "Music streaming";
+              };
+            }
+          ];
+        }
+        {
+          "Media Automation" = [
+            {
+              qBittorrent = {
+                href = "http://mini-server.local:8111";
+                description = "Torrent client";
+              };
+            }
+            {
+              Prowlarr = {
+                href = "http://mini-server.local:9696";
+                description = "Indexer manager";
+              };
+            }
+            {
+              Sonarr = {
+                href = "http://mini-server.local:8989";
+                description = "TV series manager";
+              };
+            }
+            {
+              Radarr = {
+                href = "http://mini-server.local:7878";
+                description = "Movie manager";
+              };
+            }
+          ];
+        }
+      ];
+    };
+    # Serve the homepage dashboard on plain HTTP port 80 (no port in URL)
+    caddy = {
+      enable = true;
+      httpPort = 80;
+      httpsPort = null;
+      openFirewall = true;
+      extraConfig = ''
+        :80 {
+          reverse_proxy 127.0.0.1:8082
+        }
+      '';
+    };
     # media server
     jellyfin = {
       # http port: 8096
