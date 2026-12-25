@@ -221,8 +221,8 @@
       settings = {
         # default port: 4533
         Address = "0.0.0.0";
-        #   MusicFolder = "/mnt/passdrive/audio";
-        #   PlaylistsPath = "music/playlists";
+        MusicFolder = "/mnt/passdrive/audio";
+        PlaylistsPath = "music/playlists";
       };
     };
     # Indexer
