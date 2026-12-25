@@ -64,6 +64,7 @@
   users.users.navidrome.extraGroups = [ "media" ];
   users.users.sonarr.extraGroups = [ "media" ];
   users.users.radarr.extraGroups = [ "media" ];
+  users.users.lidarr.extraGroups = [ "media" ];
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.${username} = {
@@ -187,6 +188,12 @@
                 description = "Movie manager";
               };
             }
+            {
+              Lidarr = {
+                href = "http://mini-server.local:8686";
+                description = "Music manager";
+              };
+            }
           ];
         }
       ];
@@ -237,6 +244,11 @@
     };
     # For film
     radarr = {
+      enable = true;
+      openFirewall = true;
+    };
+    # For music
+    lidarr = {
       enable = true;
       openFirewall = true;
     };
