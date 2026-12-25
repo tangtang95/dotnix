@@ -133,7 +133,10 @@
             label = "mini-server";
             cpu = true;
             memory = true;
-            disk = "/";
+            disk = [
+              "/"
+              "/mnt/passdrive"
+            ];
             cputemp = true;
             uptime = true;
             network = true;
