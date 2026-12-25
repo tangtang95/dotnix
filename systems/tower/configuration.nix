@@ -210,6 +210,11 @@
   # Enable Geoclue for localization
   location.provider = "geoclue2";
   services = {
+    # Resolve .local hostnames such as mini-server.local on the LAN
+    avahi = {
+      enable = true;
+      nssmdns4 = true;
+    };
     geoclue2 = {
       enable = true;
       enableStatic = true;
